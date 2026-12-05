@@ -41,6 +41,7 @@ interface ActivityCardProps {
   isRequestRejectOpen?: boolean;
   onRequestRejectClose?: () => void;
   isSelected?: boolean;
+  showExactTimestamp?: boolean;
 }
 
 const BookFallback = () => (
@@ -552,6 +553,7 @@ export const ActivityCard = ({
   isRequestRejectOpen = false,
   onRequestRejectClose,
   isSelected = false,
+  showExactTimestamp = false,
 }: ActivityCardProps) => {
   const model = useMemo(() => buildActivityCardModel(item, isAdmin), [item, isAdmin]);
   const noteLine = model.noteLine;
@@ -898,6 +900,19 @@ export const ActivityCard = ({
                 {item.metaLine}
               </p>
             </div>
+          )}
+
+          {showExactTimestamp && Number.isFinite(item.timestamp) && item.timestamp > 0 && (
+            <time
+              dateTime={new Date(item.timestamp).toISOString()}
+              title={new Date(item.timestamp).toLocaleString()}
+              className="mt-0.5 block text-[11px] text-gray-500 dark:text-gray-400"
+            >
+              {new Date(item.timestamp).toLocaleString(undefined, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </time>
           )}
 
           {noteLine && (
