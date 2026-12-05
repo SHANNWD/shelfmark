@@ -244,6 +244,9 @@ const buildActions = (item: ActivityItem, isAdmin: boolean): ActivityCardAction[
         },
       ];
     }
+    if (item.visualStatus === 'complete' && canRetry) {
+      return [{ kind: 'download-retry', bookId: item.downloadBookId }];
+    }
     if (item.visualStatus === 'cancelled' && canRetry) {
       return [
         {
