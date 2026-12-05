@@ -1440,6 +1440,30 @@ class ProwlarrSource(ReleaseSource):
                 )
             )
 
+            # User-defined audiobook filters apply only to Prowlarr torrents.
+            # Keep unfiltered choices if no candidate passes, avoiding a misleading
+            # "no releases found" result with no way to select an alternative.
+            if content_type == "audiobook" and results:
+                excluded_terms = [
+                    term.strip().casefold()
+                    for term in str(config.get("PROWLARR_AUDIOBOOK_EXCLUDE_TITLE", "") or "").split(",")
+                    if term.strip()
+                ]
+                min_bitrate = coerce_int(config.get("PROWLARR_AUDIOBOOK_MIN_BITRATE", 0), 0)
+                preferred = [
+                    release for release in results
+                    if release.protocol != ReleaseProtocol.TORRENT or (
+                        not any(term in release.title.casefold() for term in excluded_terms)
+                        and (
+                            min_bitrate <= 0
+                            or coerce_int(release.extra.get("bitrate_value"), 0) <= 0
+                            or coerce_int(release.extra.get("bitrate_value"), 0) >= min_bitrate
+                        )
+                    )
+                ]
+                if preferred:
+                    results = preferred
+
             if results:
                 torrent_count = sum(1 for r in results if r.protocol == ReleaseProtocol.TORRENT)
                 nzb_count = sum(1 for r in results if r.protocol == ReleaseProtocol.NZB)
