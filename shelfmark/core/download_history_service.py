@@ -181,7 +181,7 @@ class DownloadHistoryService:
         )
         request_id = normalize_optional_positive_int(row.get("request_id"), "request_id")
         if request_id is None:
-            if final_status in {ACTIVE_DOWNLOAD_STATUS, "cancelled"}:
+            if final_status in {ACTIVE_DOWNLOAD_STATUS, "cancelled", "complete"}:
                 return can_retry_without_staged_source
             if final_status == "error":
                 return has_staged_retry_source or can_retry_without_staged_source
