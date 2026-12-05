@@ -816,6 +816,7 @@ export const ActivitySidebar = ({
                     key={item.id}
                     item={item}
                     isAdmin={isAdmin}
+                    showExactTimestamp
                     onRequestReopen={onRequestReopen}
                   />
                 ))}
