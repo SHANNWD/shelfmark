@@ -175,6 +175,19 @@ def prowlarr_config_settings() -> list[SettingsField]:
             link_url="https://prowlarr.com",
             link_text="prowlarr.com",
         ),
+        TextField(
+            key="PROWLARR_AUDIOBOOK_EXCLUDE_TITLE",
+            label="Hide audiobook titles containing",
+            description="Optional comma-separated words, e.g. full cast, dramatisation. Disabled when empty.",
+            default="",
+        ),
+        NumberField(
+            key="PROWLARR_AUDIOBOOK_MIN_BITRATE",
+            label="Minimum audiobook bitrate (Kbps)",
+            description="Hide known lower-bitrate torrents; 0 disables this filter. Unknown bitrate remains visible.",
+            default=0,
+            min=0,
+        ),
         CheckboxField(
             key="PROWLARR_ENABLED",
             label="Enable Prowlarr source",
