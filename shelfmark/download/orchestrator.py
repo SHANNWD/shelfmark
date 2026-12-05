@@ -692,13 +692,13 @@ def retry_persisted_download(
     if normalized_status is None:
         return False, "Download cannot be retried"
     normalized_status = normalized_status.lower()
-    if normalized_status not in {"active", "error", "cancelled"}:
+    if normalized_status not in {"active", "error", "cancelled", "complete"}:
         return False, "Download cannot be retried"
 
     has_staged_retry_source = _has_staged_retry_source(task)
     has_fresh_retry_context = _has_fresh_retry_context(task)
 
-    if normalized_status in {"active", "cancelled"} and not has_fresh_retry_context:
+    if normalized_status in {"active", "cancelled", "complete"} and not has_fresh_retry_context:
         return False, "Download cannot be retried"
 
     if (
@@ -717,6 +717,9 @@ def retry_persisted_download(
     ):
         # The flag lifts the "retry it from the request" rule, never "nothing to restart from".
         return False, "Download cannot be retried"
+
+    if normalized_status == "complete" and task.request_id is not None:
+        return False, "Request-linked completed downloads cannot be restarted"
 
     task.priority = priority
     task.status_message = None
